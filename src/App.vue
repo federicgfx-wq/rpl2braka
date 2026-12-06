@@ -1,0 +1,208 @@
+<script setup lang="ts">
+import { defineAsyncComponent, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import NavbarSection from './components/NavbarSection.vue'
+import HeroSection from './components/HeroSection.vue'
+import AboutSection from './components/AboutSection.vue'
+import siteMotif from '@/assets/gallery-motif.svg'
+
+const SchoolIntro3D = defineAsyncComponent(() => import('./components/SchoolIntro3D.vue'))
+const HomeroomSection = defineAsyncComponent(() => import('./components/HomeroomTimelineSection.vue'))
+const MembersSection = defineAsyncComponent(() => import('./components/MembersSection.vue'))
+const GallerySection = defineAsyncComponent(() => import('./components/GallerySection.vue'))
+const RandomizerSection = defineAsyncComponent(() => import('./components/RandomizerSection.vue'))
+const FooterSection = defineAsyncComponent(() => import('./components/FooterSection.vue'))
+
+gsap.registerPlugin(ScrollTrigger)
+
+type PageView = 'home' | 'homeroom' | 'members'
+
+const getPageFromHash = (): PageView => {
+  if (typeof window === 'undefined') return 'home'
+  const hash = window.location.hash.toLowerCase()
+  if (hash === '#wali-kelas') return 'homeroom'
+  if (hash === '#members') return 'members'
+  return 'home'
+}
+
+const isMobileView = typeof window !== 'undefined' && window.matchMedia('(max-width: 900px)').matches
+const activePage = ref<PageView>(getPageFromHash())
+const showIntro = ref(!isMobileView && activePage.value === 'home')
+
+const forceScrollTop = () => {
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior })
+  document.documentElement.scrollTop = 0
+  document.body.scrollTop = 0
+}
+
+const handleIntroComplete = async () => {
+  forceScrollTop()
+  showIntro.value = false
+  await nextTick()
+  forceScrollTop()
+  requestAnimationFrame(() => {
+    forceScrollTop()
+    ScrollTrigger.refresh()
+  })
+}
+
+const scrollToElement = (section: string) => {
+  const target = section.replace(/^#/, '')
+  document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' })
+}
+
+const openPage = async (page: PageView, section?: string) => {
+  const targetHash =
+    page === 'homeroom'
+      ? '#wali-kelas'
+      : page === 'members'
+        ? '#members'
+        : section
+          ? `#${section.replace(/^#/, '')}`
+          : '#hero'
+
+  const pageChanged = activePage.value !== page
+  activePage.value = page
+
+  if (typeof window !== 'undefined' && window.location.hash !== targetHash) {
+    window.history.pushState(null, '', targetHash)
+  }
+
+  await nextTick()
+
+  if (page === 'home' && section && section.replace(/^#/, '') !== 'hero') {
+    scrollToElement(section)
+  } else {
+    forceScrollTop()
+  }
+
+  if (pageChanged) {
+    await nextTick()
+    ScrollTrigger.refresh()
+  }
+}
+
+const scrollToHome = (target?: string) => {
+  void openPage('home', target ?? '#hero')
+}
+
+const openSection = (section: string) => {
+  void openPage('home', section)
+}
+
+const handleHashChange = async () => {
+  const nextPage = getPageFromHash()
+  const hash = window.location.hash
+  activePage.value = nextPage
+  await nextTick()
+
+  if (nextPage === 'home' && hash && hash !== '#hero') {
+    scrollToElement(hash)
+  } else {
+    forceScrollTop()
+  }
+
+  ScrollTrigger.refresh()
+}
+
+onMounted(() => {
+  window.addEventListener('hashchange', handleHashChange)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('hashchange', handleHashChange)
+})
+</script>
+
+<template>
+  <SchoolIntro3D v-if="showIntro" @complete="handleIntroComplete" />
+
+  <div v-else class="app-shell">
+    <div
+      class="site-motif-background"
+      :style="{ backgroundImage: 'url(' + siteMotif + ')' }"
+      aria-hidden="true"
+    ></div>
+    <NavbarSection
+      :active-page="activePage"
+      @open-home="scrollToHome"
+      @open-members="openPage('members')"
+      @open-homeroom="openPage('homeroom')"
+      @open-section="openSection"
+    />
+    <main v-if="activePage === 'home'">
+      <HeroSection @open-members="openPage('members')" />
+      <AboutSection />
+      <GallerySection />
+      <RandomizerSection />
+      <SchoolIntro3D mode="showcase" />
+    </main>
+    <main v-else-if="activePage === 'homeroom'">
+      <HomeroomSection
+        @back-home="openPage('home')"
+        @open-members="openPage('members')"
+      />
+    </main>
+    <main v-else-if="activePage === 'members'">
+      <MembersSection
+        @back-home="openPage('home')"
+        @open-homeroom="openPage('homeroom')"
+      />
+    </main>
+    <FooterSection v-if="activePage === 'home'" />
+  </div>
+</template>
+
+<style scoped>
+.app-shell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background: #000000;
+}
+
+.site-motif-background {
+  position: fixed;
+  z-index: 0;
+  inset: -24px;
+  background-repeat: repeat;
+  background-position: 0 0;
+  background-size: 220px 220px;
+  opacity: 0.22;
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 0%, rgba(0, 0, 0, 0.3) 36%, #000000 86%);
+  mask-image: radial-gradient(ellipse at center, transparent 0%, rgba(0, 0, 0, 0.3) 36%, #000000 86%);
+  pointer-events: none;
+  animation: site-motif-drift 54s ease-in-out infinite;
+}
+
+@keyframes site-motif-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(-16px, 12px, 0);
+  }
+}
+
+.app-shell > main,
+.app-shell > footer {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 700px) {
+  .site-motif-background {
+    background-size: 180px 180px;
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-motif-background {
+    animation: none;
+  }
+}
+</style>
