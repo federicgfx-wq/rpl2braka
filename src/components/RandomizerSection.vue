@@ -185,31 +185,6 @@ const pickRandomStudent = () => {
   showWinnerModal.value = true
 }
 
-const previewSpecialAnimation = (absen: number) => {
-  const target = students.find((s) => s.absen === absen)
-  if (!target) return
-
-  clearSpinTimers()
-  isRolling.value = false
-  selectedBoxIndex.value = null
-  pendingWinner.value = null
-  openingWinner.value = target
-  showWinnerBurst.value = false
-  showWinnerModal.value = true
-  isSpecialIntro.value = true
-  playSpecialBacksound(target.absen)
-
-  if (target.absen === 17) {
-    grendyIntroStep.value = 'error'
-    rollTimer = window.setTimeout(() => {
-      grendyIntroStep.value = 'windows'
-    }, 1050)
-    suspenseTimer = window.setTimeout(() => {
-      finishSpecialIntro()
-    }, 2350)
-  }
-}
-
 const closeWinnerModal = () => {
   if (isSpecialIntro.value || selectedBoxIndex.value !== null) return
   stopSpecialBacksound()
@@ -461,60 +436,6 @@ onUnmounted(() => {
               <input v-model="noRepeat" type="checkbox" />
               <span>Jangan ulangi siswa terpilih</span>
             </label>
-          </div>
-
-          <div class="special-preview-bar">
-            <span class="preview-label">Preview Animasi Spesial (Sementara):</span>
-            <div class="preview-btns">
-              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(1)">
-                Afa (#01)
-              </button>
-              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(2)">
-                Ahmad (#02)
-              </button>
-              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(5)">
-                Anandita (#05)
-              </button>
-              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(7)">
-                Arkana (#07)
-              </button>
-              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(8)">
-                Arlan (#08)
-              </button>
-              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(11)">
-                Choerul (#11)
-              </button>
-              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(14)">
-                Fadhil (#14)
-              </button>
-              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(15)">
-                Nikko (#15)
-              </button>
-              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(17)">
-                Grendy (#17)
-              </button>
-              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(18)">
-                Habib (#18)
-              </button>
-              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(20)">
-                Indi (#20)
-              </button>
-              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(24)">
-                Lukluul (#24)
-              </button>
-              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(27)">
-                Mubarok (#27)
-              </button>
-              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(28)">
-                Nazna (#28)
-              </button>
-              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(32)">
-                Raihaan (#32)
-              </button>
-              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(36)">
-                Wibian (#36)
-              </button>
-            </div>
           </div>
         </div>
 
@@ -1505,48 +1426,6 @@ onUnmounted(() => {
 
 .repeat-toggle input {
   accent-color: #38bdf8;
-}
-
-.special-preview-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  border-radius: 12px;
-  background: rgba(8, 11, 16, 0.85);
-  border: 1px dashed rgba(56, 189, 248, 0.3);
-}
-
-.preview-label {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: var(--text-muted);
-}
-
-.preview-btns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-
-.btn-preview-chip {
-  padding: 0.36rem 0.75rem;
-  border-radius: 999px;
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  background: rgba(56, 189, 248, 0.1);
-  color: #bae6fd;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.btn-preview-chip:hover {
-  background: #0284c7;
-  color: #ffffff;
 }
 
 .history-bar {
