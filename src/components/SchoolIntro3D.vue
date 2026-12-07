@@ -588,26 +588,29 @@ onMounted(() => {
       const yBase = f * floorH
       const base = yBase + 0.17
 
-      // Flight 1 (kiri): naik dari belakang ke depan, anak tangga solid
-      for (let i = 0; i < n; i++) {
-        const h = (i + 1) * rise
-        add(sw, h, run, matStairConcrete, xL, base + h / 2, zBl + (i + 0.5) * run, false)
-      }
-      // Bordes tengah
-      add(
-        tW - 0.3,
-        0.16,
-        zF - 0.05 - zFl,
-        matStairConcrete,
-        tx,
-        base + floorH / 2 - 0.08,
-        (zFl + zF - 0.05) / 2,
-        false,
-      )
-      // Flight 2 (kanan): naik dari depan ke belakang, anak tangga melayang tipis
-      for (let i = 0; i < n; i++) {
-        const top = base + floorH / 2 + (i + 1) * rise
-        add(sw, 0.14, run, matStairConcrete, xR, top - 0.07, zFl - (i + 0.5) * run, false)
+      // Anak tangga hanya sampai lantai teratas (tidak tembus ke atap)
+      if (f < nF - 1) {
+        // Flight 1 (kiri dari sudut pandang depan): naik dari belakang ke depan, anak tangga solid
+        for (let i = 0; i < n; i++) {
+          const h = (i + 1) * rise
+          add(sw, h, run, matStairConcrete, xR, base + h / 2, zBl + (i + 0.5) * run, false)
+        }
+        // Bordes tengah
+        add(
+          tW - 0.3,
+          0.16,
+          zF - 0.05 - zFl,
+          matStairConcrete,
+          tx,
+          base + floorH / 2 - 0.08,
+          (zFl + zF - 0.05) / 2,
+          false,
+        )
+        // Flight 2 (kanan dari sudut pandang depan): naik dari depan ke belakang, anak tangga melayang tipis
+        for (let i = 0; i < n; i++) {
+          const top = base + floorH / 2 + (i + 1) * rise
+          add(sw, 0.14, run, matStairConcrete, xL, top - 0.07, zFl - (i + 0.5) * run, false)
+        }
       }
 
       if (f >= 1) {
@@ -618,6 +621,10 @@ onMounted(() => {
           add(0.18, 0.92, zF - zB, matSkyWall, tx + sx * (tW / 2), yBase + 0.55, zC, false)
         }
         add(tW, 0.92, 0.2, matSkyWall, tx, yBase + 0.55, zF - 0.2, false)
+        // Pagar pengaman di lantai teratas sejajar dengan garis koridor (zB) dan menyambung ke parapet samping
+        if (f === nF - 1) {
+          add(tW / 2, 0.92, 0.18, matSkyWall, xR, yBase + 0.55, zB, false)
+        }
       }
     }
 
