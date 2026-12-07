@@ -131,17 +131,21 @@ function createRng(seed: number): () => number {
 
 function sampleHermite(points: HermiteWaypoint[], t: number): { x: number; y: number; z: number; w: number } {
   const n = points.length
-  if (t <= points[0].t) {
-    return { x: points[0].x, y: points[0].y, z: points[0].z, w: points[0].w ?? 0 }
+  const first = points[0]
+  const last = points[n - 1]
+  if (!first || !last) return { x: 0, y: 0, z: 0, w: 0 }
+  if (n === 1 || t <= first.t) {
+    return { x: first.x, y: first.y, z: first.z, w: first.w ?? 0 }
   }
-  if (t >= points[n - 1].t) {
-    const last = points[n - 1]
+  if (t >= last.t) {
     return { x: last.x, y: last.y, z: last.z, w: last.w ?? 0 }
   }
 
   let idx = 0
   for (let i = 0; i < n - 1; i++) {
-    if (t >= points[i].t && t <= points[i + 1].t) {
+    const cur = points[i]
+    const nxt = points[i + 1]
+    if (cur && nxt && t >= cur.t && t <= nxt.t) {
       idx = i
       break
     }
@@ -149,22 +153,33 @@ function sampleHermite(points: HermiteWaypoint[], t: number): { x: number; y: nu
 
   const p0 = points[idx]
   const p1 = points[idx + 1]
+  if (!p0 || !p1) return { x: last.x, y: last.y, z: last.z, w: last.w ?? 0 }
   const dt = Math.max(p1.t - p0.t, 1e-4)
   const u = (t - p0.t) / dt
 
   const tangent = (k: number, key: 'x' | 'y' | 'z' | 'w'): number => {
     const getVal = (p: HermiteWaypoint) => (key === 'w' ? (p.w ?? 0) : p[key])
     if (k === 0) {
-      const d = Math.max(points[1].t - points[0].t, 1e-4)
-      return (getVal(points[1]) - getVal(points[0])) / d
+      const a = points[0]
+      const b = points[1]
+      if (!a || !b) return 0
+      const d = Math.max(b.t - a.t, 1e-4)
+      return (getVal(b) - getVal(a)) / d
     }
     if (k === n - 1) {
-      const d = Math.max(points[n - 1].t - points[n - 2].t, 1e-4)
-      return (getVal(points[n - 1]) - getVal(points[n - 2])) / d
+      const a = points[n - 2]
+      const b = points[n - 1]
+      if (!a || !b) return 0
+      const d = Math.max(b.t - a.t, 1e-4)
+      return (getVal(b) - getVal(a)) / d
     }
-    const dPrev = Math.max(points[k].t - points[k - 1].t, 1e-4)
-    const dNext = Math.max(points[k + 1].t - points[k].t, 1e-4)
-    return 0.5 * ((getVal(points[k]) - getVal(points[k - 1])) / dPrev + (getVal(points[k + 1]) - getVal(points[k])) / dNext)
+    const prev = points[k - 1]
+    const cur = points[k]
+    const next = points[k + 1]
+    if (!prev || !cur || !next) return 0
+    const dPrev = Math.max(cur.t - prev.t, 1e-4)
+    const dNext = Math.max(next.t - cur.t, 1e-4)
+    return 0.5 * ((getVal(cur) - getVal(prev)) / dPrev + (getVal(next) - getVal(cur)) / dNext)
   }
 
   const u2 = u * u
@@ -213,7 +228,7 @@ function buildSceneData() {
       y: (rng() - 0.5) * 1950,
       size: isSparkle ? 2.2 + rng() * 2.0 : isNear ? 1.1 + rng() * 1.4 : 0.65 + rng() * 1.1,
       layer: isNear ? 1 : 0,
-      color: STAR_PALETTE[Math.floor(rng() * STAR_PALETTE.length)],
+      color: STAR_PALETTE[Math.floor(rng() * STAR_PALETTE.length)] ?? '#F8FAFC',
       twinkleSpeed: 1.4 + rng() * 3.2,
       twinklePhase: rng() * Math.PI * 2,
       isSparkle,
@@ -225,12 +240,14 @@ function buildSceneData() {
     .map((s, idx) => ({ s, idx }))
     .filter((entry) => entry.s.layer === 1 && entry.s.size > 1.7)
   for (let i = 0; i < brightIndices.length; i++) {
+    const entryA = brightIndices[i]
+    if (!entryA) continue
     for (let j = i + 1; j < brightIndices.length; j++) {
-      const a = brightIndices[i].s
-      const b = brightIndices[j].s
-      const d = Math.hypot(a.x - b.x, a.y - b.y)
+      const entryB = brightIndices[j]
+      if (!entryB) continue
+      const d = Math.hypot(entryA.s.x - entryB.s.x, entryA.s.y - entryB.s.y)
       if (d > 80 && d < 185 && constellationLinks.length < 22) {
-        constellationLinks.push({ a: brightIndices[i].idx, b: brightIndices[j].idx })
+        constellationLinks.push({ a: entryA.idx, b: entryB.idx })
       }
     }
   }
@@ -242,7 +259,7 @@ function buildSceneData() {
       speed: 0.44 + rng() * 0.35,
       band: 1.38 + rng() * 0.78,
       size: 1.1 + rng() * 1.8,
-      color: shardColors[i % shardColors.length],
+      color: shardColors[i % shardColors.length] ?? '#99F6E4',
     })
   }
 
@@ -483,8 +500,10 @@ function drawTaperedRibbon(
   const rightSide: Array<{ x: number; y: number }> = []
 
   for (let i = 0; i < pts.length; i++) {
+    const pt = pts[i]
     const pPrev = pts[Math.max(0, i - 1)]
     const pNext = pts[Math.min(pts.length - 1, i + 1)]
+    if (!pt || !pPrev || !pNext) continue
     const dx = pNext.x - pPrev.x
     const dy = pNext.y - pPrev.y
     const len = Math.max(Math.hypot(dx, dy), 1e-4)
@@ -492,18 +511,22 @@ function drawTaperedRibbon(
     const ny = dx / len
     const frac = i / (pts.length - 1) // 0 = head, 1 = tip
     const hw = baseHalfWidth * Math.pow(1 - frac, 1.35)
-    leftSide.push({ x: pts[i].x + nx * hw, y: pts[i].y + ny * hw })
-    rightSide.push({ x: pts[i].x - nx * hw, y: pts[i].y - ny * hw })
+    leftSide.push({ x: pt.x + nx * hw, y: pt.y + ny * hw })
+    rightSide.push({ x: pt.x - nx * hw, y: pt.y - ny * hw })
   }
 
+  const head = leftSide[0]
+  if (!head) return
   ctx.fillStyle = fillStyle
   ctx.beginPath()
-  ctx.moveTo(leftSide[0].x, leftSide[0].y)
+  ctx.moveTo(head.x, head.y)
   for (let i = 1; i < leftSide.length; i++) {
-    ctx.lineTo(leftSide[i].x, leftSide[i].y)
+    const p = leftSide[i]
+    if (p) ctx.lineTo(p.x, p.y)
   }
   for (let i = rightSide.length - 1; i >= 0; i--) {
-    ctx.lineTo(rightSide[i].x, rightSide[i].y)
+    const p = rightSide[i]
+    if (p) ctx.lineTo(p.x, p.y)
   }
   ctx.closePath()
   ctx.fill()
@@ -567,6 +590,7 @@ function drawSkyAndStars(
 
   for (let i = 0; i < stars.length; i++) {
     const s = stars[i]
+    if (!s) continue
     const pFactor = s.layer === 0 ? 0.15 : 0.34
     const zoomFactor = lerp(1.0, cam.zoom, pFactor)
     const sx = viewW * 0.5 + (s.x - cam.x * pFactor) * worldScale * zoomFactor
@@ -613,7 +637,7 @@ function drawSkyAndStars(
     for (const edge of constellationLinks) {
       const a = starScreenPos[edge.a]
       const b = starScreenPos[edge.b]
-      if (!a.visible && !b.visible) continue
+      if (!a || !b || (!a.visible && !b.visible)) continue
       ctx.moveTo(a.x, a.y)
       ctx.lineTo(b.x, b.y)
     }
@@ -1063,6 +1087,7 @@ function drawAsteroids(
       for (let k = 0; k < pts.length; k++) {
         const p1 = pts[k]
         const p2 = pts[(k + 1) % pts.length]
+        if (!p1 || !p2) continue
         const mx = (p1.x + p2.x) * 0.5
         const my = (p1.y + p2.y) * 0.5
         const len = Math.max(Math.hypot(mx, my), 1)
@@ -1549,6 +1574,7 @@ function drawComet(
 
   for (let i = 0; i < trailPts.length; i++) {
     const pt = trailPts[i]
+    if (!pt) continue
     if ((pass === 'behind') === (pt.z < 0)) {
       activeRun.push({ x: pt.x, y: pt.y })
     } else if (activeRun.length > 0) {
@@ -1559,13 +1585,15 @@ function drawComet(
   if (activeRun.length >= 2) runs.push(activeRun)
 
   for (const run of runs) {
+    const start = run[0]
     const tip = run[run.length - 1]
-    const outerGrad = ctx.createLinearGradient(run[0].x, run[0].y, tip.x, tip.y)
+    if (!start || !tip) continue
+    const outerGrad = ctx.createLinearGradient(start.x, start.y, tip.x, tip.y)
     outerGrad.addColorStop(0, 'rgba(125, 211, 252, 0.72)')
     outerGrad.addColorStop(1, 'rgba(125, 211, 252, 0)')
     drawTaperedRibbon(ctx, run, 7.2, outerGrad)
 
-    const innerGrad = ctx.createLinearGradient(run[0].x, run[0].y, tip.x, tip.y)
+    const innerGrad = ctx.createLinearGradient(start.x, start.y, tip.x, tip.y)
     innerGrad.addColorStop(0, 'rgba(255, 251, 235, 0.96)')
     innerGrad.addColorStop(0.55, 'rgba(254, 240, 138, 0.65)')
     innerGrad.addColorStop(1, 'rgba(254, 240, 138, 0)')

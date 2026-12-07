@@ -99,17 +99,21 @@ function createRng(seed: number): () => number {
 
 function sampleHermite(points: HermiteWaypoint[], t: number): { x: number; y: number; z: number; w: number } {
   const n = points.length
-  if (t <= points[0].t) {
-    return { x: points[0].x, y: points[0].y, z: points[0].z, w: points[0].w ?? 0 }
+  const first = points[0]
+  const last = points[n - 1]
+  if (!first || !last) return { x: 0, y: 0, z: 0, w: 0 }
+  if (n === 1 || t <= first.t) {
+    return { x: first.x, y: first.y, z: first.z, w: first.w ?? 0 }
   }
-  if (t >= points[n - 1].t) {
-    const last = points[n - 1]
+  if (t >= last.t) {
     return { x: last.x, y: last.y, z: last.z, w: last.w ?? 0 }
   }
 
   let idx = 0
   for (let i = 0; i < n - 1; i++) {
-    if (t >= points[i].t && t <= points[i + 1].t) {
+    const cur = points[i]
+    const nxt = points[i + 1]
+    if (cur && nxt && t >= cur.t && t <= nxt.t) {
       idx = i
       break
     }
@@ -117,22 +121,33 @@ function sampleHermite(points: HermiteWaypoint[], t: number): { x: number; y: nu
 
   const p0 = points[idx]
   const p1 = points[idx + 1]
+  if (!p0 || !p1) return { x: last.x, y: last.y, z: last.z, w: last.w ?? 0 }
   const dt = Math.max(p1.t - p0.t, 1e-4)
   const u = (t - p0.t) / dt
 
   const tangent = (k: number, key: 'x' | 'y' | 'z' | 'w'): number => {
     const getVal = (p: HermiteWaypoint) => (key === 'w' ? (p.w ?? 0) : p[key])
     if (k === 0) {
-      const d = Math.max(points[1].t - points[0].t, 1e-4)
-      return (getVal(points[1]) - getVal(points[0])) / d
+      const a = points[0]
+      const b = points[1]
+      if (!a || !b) return 0
+      const d = Math.max(b.t - a.t, 1e-4)
+      return (getVal(b) - getVal(a)) / d
     }
     if (k === n - 1) {
-      const d = Math.max(points[n - 1].t - points[n - 2].t, 1e-4)
-      return (getVal(points[n - 1]) - getVal(points[n - 2])) / d
+      const a = points[n - 2]
+      const b = points[n - 1]
+      if (!a || !b) return 0
+      const d = Math.max(b.t - a.t, 1e-4)
+      return (getVal(b) - getVal(a)) / d
     }
-    const dPrev = Math.max(points[k].t - points[k - 1].t, 1e-4)
-    const dNext = Math.max(points[k + 1].t - points[k].t, 1e-4)
-    return 0.5 * ((getVal(points[k]) - getVal(points[k - 1])) / dPrev + (getVal(points[k + 1]) - getVal(points[k])) / dNext)
+    const prev = points[k - 1]
+    const cur = points[k]
+    const next = points[k + 1]
+    if (!prev || !cur || !next) return 0
+    const dPrev = Math.max(cur.t - prev.t, 1e-4)
+    const dNext = Math.max(next.t - cur.t, 1e-4)
+    return 0.5 * ((getVal(cur) - getVal(prev)) / dPrev + (getVal(next) - getVal(cur)) / dNext)
   }
 
   const u2 = u * u
@@ -322,8 +337,10 @@ function drawTaperedRibbon(
   const rightSide: Array<{ x: number; y: number }> = []
 
   for (let i = 0; i < pts.length; i++) {
+    const pt = pts[i]
     const pPrev = pts[Math.max(0, i - 1)]
     const pNext = pts[Math.min(pts.length - 1, i + 1)]
+    if (!pt || !pPrev || !pNext) continue
     const dx = pNext.x - pPrev.x
     const dy = pNext.y - pPrev.y
     const len = Math.max(Math.hypot(dx, dy), 1e-4)
@@ -332,18 +349,22 @@ function drawTaperedRibbon(
     const frac = i / (pts.length - 1)
     const env = Math.sin(frac * Math.PI) * (1 - frac * 0.45)
     const hw = baseHalfWidth * Math.max(0.08, env)
-    leftSide.push({ x: pts[i].x + nx * hw, y: pts[i].y + ny * hw })
-    rightSide.push({ x: pts[i].x - nx * hw, y: pts[i].y - ny * hw })
+    leftSide.push({ x: pt.x + nx * hw, y: pt.y + ny * hw })
+    rightSide.push({ x: pt.x - nx * hw, y: pt.y - ny * hw })
   }
 
+  const head = leftSide[0]
+  if (!head) return
   ctx.fillStyle = fillStyle
   ctx.beginPath()
-  ctx.moveTo(leftSide[0].x, leftSide[0].y)
+  ctx.moveTo(head.x, head.y)
   for (let i = 1; i < leftSide.length; i++) {
-    ctx.lineTo(leftSide[i].x, leftSide[i].y)
+    const p = leftSide[i]
+    if (p) ctx.lineTo(p.x, p.y)
   }
   for (let i = rightSide.length - 1; i >= 0; i--) {
-    ctx.lineTo(rightSide[i].x, rightSide[i].y)
+    const p = rightSide[i]
+    if (p) ctx.lineTo(p.x, p.y)
   }
   ctx.closePath()
   ctx.fill()
@@ -413,6 +434,7 @@ function drawSkyAndSun(
   ]
   for (let i = 0; i < clouds.length; i++) {
     const c = clouds[i]
+    if (!c) continue
     const cx = driftX + (c.x + t * (6 + i * 2.5)) * layout.worldScale
     const cy = driftY + c.y * layout.worldScale
     ctx.fillStyle = `rgba(255, 255, 255, ${c.a + dawnBreak * 0.15})`
@@ -461,8 +483,10 @@ function drawSkyAndSun(
     ctx.globalAlpha = rayEnv * 0.34
     const rayAngles = [-1.15, -0.78, -0.42, -0.12, 0.22, 0.58, 0.96]
     for (let i = 0; i < rayAngles.length; i++) {
+      const ang = rayAngles[i]
+      if (ang === undefined) continue
       ctx.save()
-      ctx.rotate(rayAngles[i] - Math.PI * 0.5 + Math.sin(t * 0.8 + i) * 0.03)
+      ctx.rotate(ang - Math.PI * 0.5 + Math.sin(t * 0.8 + i) * 0.03)
       const rg = ctx.createLinearGradient(sunR * 0.8, 0, 320, 0)
       rg.addColorStop(0, 'rgba(255, 252, 235, 0.85)')
       rg.addColorStop(1, 'rgba(255, 252, 235, 0)')
@@ -673,7 +697,9 @@ function drawStream(ctx: CanvasRenderingContext2D, layout: LayoutMetrics, t: num
   // Concentric elliptical ripples triggered by the 3 falling dewdrops (t = 1.18s, 1.30s, 1.42s)
   const dropHits = [1.18, 1.30, 1.42]
   for (let i = 0; i < dropHits.length; i++) {
-    const dt = t - dropHits[i]
+    const hitTime = dropHits[i]
+    if (hitTime === undefined) continue
+    const dt = t - hitTime
     if (dt > 0 && dt < 2.2) {
       const p = dt / 2.2
       const rxRipple = 4 + easeOutCubic(p) * (62 - i * 8)
@@ -804,6 +830,7 @@ function drawReedAndDragonfly(ctx: CanvasRenderingContext2D, layout: LayoutMetri
 
   for (let i = 0; i < stalks.length; i++) {
     const s = stalks[i]
+    if (!s) continue
     const gentle = Math.sin(t * 1.8 + i) * 2.5
     const topX = reed.x + s.dx + s.lean + gentle
     const topY = reed.y - s.h
@@ -923,6 +950,7 @@ function drawDandelionAndSeeds(ctx: CanvasRenderingContext2D, layout: LayoutMetr
   // 14 individual parachute pappus seeds (docked before t=2.48, scatter dynamically along breeze after!)
   for (let i = 0; i < dandelionSeeds.length; i++) {
     const s = dandelionSeeds[i]
+    if (!s) continue
     const flightT = hitT - s.delay
     let sx = headX + Math.cos(s.angle) * 10
     let sy = headY + Math.sin(s.angle) * 10
@@ -1145,8 +1173,13 @@ function drawBreezeRibbon(ctx: CanvasRenderingContext2D, waypoints: HermiteWaypo
   ctx.save()
   ctx.globalAlpha = headFade
 
+  const startPt = pts[0]
   const tip = pts[pts.length - 1]
-  const grad = ctx.createLinearGradient(pts[0].x, pts[0].y, tip.x, tip.y)
+  if (!startPt || !tip) {
+    ctx.restore()
+    return
+  }
+  const grad = ctx.createLinearGradient(startPt.x, startPt.y, tip.x, tip.y)
   grad.addColorStop(0, 'rgba(255, 255, 255, 0.92)')
   grad.addColorStop(0.5, 'rgba(186, 230, 253, 0.65)')
   grad.addColorStop(1, 'rgba(186, 230, 253, 0)')
@@ -1159,7 +1192,7 @@ function drawBreezeRibbon(ctx: CanvasRenderingContext2D, waypoints: HermiteWaypo
   ctx.stroke()
 
   // Crisp glowing breeze head droplet
-  drawRadialGlow(ctx, pts[0].x, pts[0].y, 0, 14, [
+  drawRadialGlow(ctx, startPt.x, startPt.y, 0, 14, [
     [0, 'rgba(255, 255, 255, 0.95)'],
     [0.5, 'rgba(186, 230, 253, 0.4)'],
     [1, 'rgba(186, 230, 253, 0)'],
