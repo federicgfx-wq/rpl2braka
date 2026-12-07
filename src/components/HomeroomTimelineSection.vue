@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
-import homeroomPhoto from '@/assets/walikelas/wk11.jpeg'
-import { homeroomHistory } from '@/data/classData'
+import homeroomPhotoX from '@/assets/walikelas/wk10.jpg'
+import homeroomPhotoXI from '@/assets/walikelas/wk11.jpeg'
+import { homeroomHistory, type HomeroomPeriod } from '@/data/classData'
 import { animateOnScroll, useGsapContext } from '@/composables/useGsapAnimations'
 
 const emit = defineEmits<{
@@ -13,7 +14,12 @@ const homeroomRef = ref<HTMLElement | null>(null)
 const totalPeriods = homeroomHistory.length
 const activeIndex = ref(Math.max(0, homeroomHistory.findIndex((period) => period.isCurrent)))
 const activePeriod = computed(() => homeroomHistory[activeIndex.value] ?? homeroomHistory[0])
-const activePhoto = computed(() => (activePeriod.value.grade === 'XI' ? homeroomPhoto : null))
+const getHomeroomPhoto = (grade: HomeroomPeriod['grade']) => {
+  if (grade === 'X') return homeroomPhotoX
+  if (grade === 'XI') return homeroomPhotoXI
+  return null
+}
+const activePhoto = computed(() => getHomeroomPhoto(activePeriod.value.grade))
 const { gsap, ScrollTrigger, initGsap } = useGsapContext(() => homeroomRef.value)
 let pinTrigger: ScrollTrigger | null = null
 
@@ -116,7 +122,7 @@ onMounted(() => {
           <img
             v-if="activePhoto"
             :src="activePhoto"
-            :alt="`Foto wali kelas XI, ${activePeriod.teacher}`"
+            :alt="`Foto wali kelas ${activePeriod.grade}, ${activePeriod.teacher}`"
             class="homeroom-photo"
           />
           <div v-else class="homeroom-photo-placeholder" aria-label="Foto wali kelas belum tersedia">
@@ -165,9 +171,9 @@ onMounted(() => {
         >
           <div class="mobile-photo-wrap">
             <img
-              v-if="period.grade === 'XI'"
-              :src="homeroomPhoto"
-              :alt="`Foto wali kelas XI, ${period.teacher}`"
+              v-if="getHomeroomPhoto(period.grade)"
+              :src="getHomeroomPhoto(period.grade)!"
+              :alt="`Foto wali kelas ${period.grade}, ${period.teacher}`"
               class="mobile-homeroom-photo"
             />
             <div v-else class="mobile-photo-placeholder" aria-hidden="true">

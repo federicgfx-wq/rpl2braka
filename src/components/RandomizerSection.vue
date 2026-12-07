@@ -25,6 +25,11 @@ const FadhilSpiderverseIntro = defineAsyncComponent(() => import('./FadhilSpider
 const RaihaanIsekaiIntro = defineAsyncComponent(() => import('./RaihaanIsekaiIntro.vue'))
 const LukluulRoseIntro = defineAsyncComponent(() => import('./LukluulRoseIntro.vue'))
 const NaznaSunflowerIntro = defineAsyncComponent(() => import('./NaznaSunflowerIntro.vue'))
+const ChoerulNukeIntro = defineAsyncComponent(() => import('./ChoerulNukeIntro.vue'))
+const WibianLightningIntro = defineAsyncComponent(() => import('./WibianLightningIntro.vue'))
+const AhmadLineFollowerIntro = defineAsyncComponent(() => import('./AhmadLineFollowerIntro.vue'))
+const ArkanaBinocularIntro = defineAsyncComponent(() => import('./ArkanaBinocularIntro.vue'))
+const IndiShutdownIntro = defineAsyncComponent(() => import('./IndiShutdownIntro.vue'))
 
 type RandomMode = 'student' | 'group'
 type GroupSplitMethod = 'by-groups' | 'by-size'
@@ -128,18 +133,23 @@ const openMysteryBox = (boxIndex: number) => {
     return
   }
 
-  // Khusus Afa (#01), Anandita (#05), Arlan (#08), Fadhil (#14), Nikko (#15), Habib (#18), Lukluul (#24), Mubarok (#27), Nazna (#28), Raihaan (#32): Full-page intro
+  // Khusus Afa (#01), Ahmad (#02), Anandita (#05), Arkana (#07), Arlan (#08), Choerul (#11), Fadhil (#14), Nikko (#15), Habib (#18), Indi (#20), Lukluul (#24), Mubarok (#27), Nazna (#28), Raihaan (#32), Wibian (#36): Full-page intro
   if (
     winner.absen === 1 ||
+    winner.absen === 2 ||
     winner.absen === 5 ||
+    winner.absen === 7 ||
     winner.absen === 8 ||
+    winner.absen === 11 ||
     winner.absen === 14 ||
     winner.absen === 15 ||
     winner.absen === 18 ||
+    winner.absen === 20 ||
     winner.absen === 24 ||
     winner.absen === 27 ||
     winner.absen === 28 ||
-    winner.absen === 32
+    winner.absen === 32 ||
+    winner.absen === 36
   ) {
     rollTimer = window.setTimeout(() => {
       selectedBoxIndex.value = null
@@ -173,6 +183,31 @@ const pickRandomStudent = () => {
   openingWinner.value = null
   showWinnerBurst.value = false
   showWinnerModal.value = true
+}
+
+const previewSpecialAnimation = (absen: number) => {
+  const target = students.find((s) => s.absen === absen)
+  if (!target) return
+
+  clearSpinTimers()
+  isRolling.value = false
+  selectedBoxIndex.value = null
+  pendingWinner.value = null
+  openingWinner.value = target
+  showWinnerBurst.value = false
+  showWinnerModal.value = true
+  isSpecialIntro.value = true
+  playSpecialBacksound(target.absen)
+
+  if (target.absen === 17) {
+    grendyIntroStep.value = 'error'
+    rollTimer = window.setTimeout(() => {
+      grendyIntroStep.value = 'windows'
+    }, 1050)
+    suspenseTimer = window.setTimeout(() => {
+      finishSpecialIntro()
+    }, 2350)
+  }
 }
 
 const closeWinnerModal = () => {
@@ -275,7 +310,7 @@ const copyGroups = async () => {
       .map(
         (group, idx) =>
           `Kelompok ${idx + 1} (${group.length} orang):\n` +
-          group.map((s, i) => `${i + 1}. ${s.name} (Absen ${s.absen})`).join('\n'),
+          group.map((s, i) => `${i + 1}. ${s.name} (Absen ${s.displayAbsen})`).join('\n'),
       )
       .join('\n\n')
 
@@ -381,7 +416,7 @@ onUnmounted(() => {
               </div>
               <div class="picked-info">
                 <span class="picked-badge">
-                  TERPILIH TERAKHIR · ABSEN {{ String(currentPick.absen).padStart(2, '0') }}
+                  TERPILIH TERAKHIR · ABSEN {{ String(currentPick.displayAbsen).padStart(2, '0') }}
                 </span>
                 <h3>{{ currentPick.name }}</h3>
                 <p class="picked-role">{{ currentPick.nickname }} · {{ currentPick.role }}</p>
@@ -427,6 +462,60 @@ onUnmounted(() => {
               <span>Jangan ulangi siswa terpilih</span>
             </label>
           </div>
+
+          <div class="special-preview-bar">
+            <span class="preview-label">Preview Animasi Spesial (Sementara):</span>
+            <div class="preview-btns">
+              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(1)">
+                Afa (#01)
+              </button>
+              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(2)">
+                Ahmad (#02)
+              </button>
+              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(5)">
+                Anandita (#05)
+              </button>
+              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(7)">
+                Arkana (#07)
+              </button>
+              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(8)">
+                Arlan (#08)
+              </button>
+              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(11)">
+                Choerul (#11)
+              </button>
+              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(14)">
+                Fadhil (#14)
+              </button>
+              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(15)">
+                Nikko (#15)
+              </button>
+              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(17)">
+                Grendy (#17)
+              </button>
+              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(18)">
+                Habib (#18)
+              </button>
+              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(20)">
+                Indi (#20)
+              </button>
+              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(24)">
+                Lukluul (#24)
+              </button>
+              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(27)">
+                Mubarok (#27)
+              </button>
+              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(28)">
+                Nazna (#28)
+              </button>
+              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(32)">
+                Raihaan (#32)
+              </button>
+              <button type="button" class="btn-preview-chip" @click="previewSpecialAnimation(36)">
+                Wibian (#36)
+              </button>
+            </div>
+          </div>
         </div>
 
         <div v-if="pickedHistory.length > 0" class="history-bar">
@@ -436,7 +525,7 @@ onUnmounted(() => {
           <div class="history-chips">
             <span v-for="s in pickedHistory" :key="s.absen" class="history-chip">
               <img :src="s.photo" :alt="s.nickname" decoding="async" class="history-chip-avatar" />
-              <span>#{{ s.absen }} {{ s.nickname }}</span>
+              <span>#{{ s.displayAbsen }} {{ s.nickname }}</span>
             </span>
           </div>
         </div>
@@ -527,7 +616,7 @@ onUnmounted(() => {
               :class="{ selected: selectedAbsens.includes(s.absen) }"
               @click="toggleStudent(s.absen)"
             >
-              <span class="chip-num">{{ String(s.absen).padStart(2, '0') }}</span>
+              <span class="chip-num">{{ String(s.displayAbsen).padStart(2, '0') }}</span>
               <span class="chip-name">{{ s.nickname }}</span>
             </button>
           </div>
@@ -587,7 +676,7 @@ onUnmounted(() => {
             </header>
             <ul class="group-member-list">
               <li v-for="member in group" :key="member.absen" class="group-member-item">
-                <span class="member-absen">{{ String(member.absen).padStart(2, '0') }}</span>
+                <span class="member-absen">{{ String(member.displayAbsen).padStart(2, '0') }}</span>
                 <span class="member-name">{{ member.name }}</span>
               </li>
             </ul>
@@ -680,12 +769,20 @@ onUnmounted(() => {
             <AnanditaMathIntro @complete="finishSpecialIntro" />
           </template>
 
+          <template v-else-if="openingWinner.absen === 7">
+            <ArkanaBinocularIntro @complete="finishSpecialIntro" />
+          </template>
+
           <template v-else-if="openingWinner.absen === 15">
             <NikkoNahidaIntro @complete="finishSpecialIntro" />
           </template>
 
           <template v-else-if="openingWinner.absen === 1">
             <AfaMailboxIntro @complete="finishSpecialIntro" />
+          </template>
+
+          <template v-else-if="openingWinner.absen === 2">
+            <AhmadLineFollowerIntro @complete="finishSpecialIntro" />
           </template>
 
           <template v-else-if="openingWinner.absen === 14">
@@ -702,6 +799,18 @@ onUnmounted(() => {
 
           <template v-else-if="openingWinner.absen === 28">
             <NaznaSunflowerIntro @complete="finishSpecialIntro" />
+          </template>
+
+          <template v-else-if="openingWinner.absen === 11">
+            <ChoerulNukeIntro @complete="finishSpecialIntro" />
+          </template>
+
+          <template v-else-if="openingWinner.absen === 36">
+            <WibianLightningIntro @complete="finishSpecialIntro" />
+          </template>
+
+          <template v-else-if="openingWinner.absen === 20">
+            <IndiShutdownIntro @complete="finishSpecialIntro" />
           </template>
 
           <template v-else>
@@ -748,10 +857,83 @@ onUnmounted(() => {
               'has-nikko-card': currentPick.absen === 15,
               'has-fadhil-glitch': currentPick.absen === 14,
               'has-raihaan-card': currentPick.absen === 32,
+              'has-ahmad-racing': currentPick.absen === 2,
+              'has-anandita-moon': currentPick.absen === 5,
             },
           ]"
           :style="winnerThemeVars"
         >
+          <!-- Ornamen Bulan, Gagak & Mawar Hitam Khusus Anandita (#05) -->
+          <template v-if="currentPick.absen === 5">
+            <div class="anandita-moon-ornaments" aria-hidden="true">
+              <svg class="am-moon-svg" viewBox="0 0 180 180" fill="none">
+                <defs>
+                  <radialGradient id="cardMoonGrad" cx="38%" cy="34%" r="65%">
+                    <stop offset="0%" stop-color="#f8fafc" />
+                    <stop offset="60%" stop-color="#cbd5e1" />
+                    <stop offset="100%" stop-color="#64748b" />
+                  </radialGradient>
+                  <mask id="cardCrescentMask">
+                    <rect width="180" height="180" fill="black" />
+                    <circle cx="90" cy="90" r="62" fill="white" />
+                    <circle cx="110" cy="76" r="52" fill="black" />
+                  </mask>
+                </defs>
+                <circle cx="90" cy="90" r="62" fill="url(#cardMoonGrad)" opacity="0.14" />
+                <g mask="url(#cardCrescentMask)">
+                  <circle cx="90" cy="90" r="62" fill="url(#cardMoonGrad)" />
+                  <circle cx="60" cy="76" r="9" fill="#94a3b8" opacity="0.28" />
+                  <circle cx="72" cy="116" r="12" fill="#64748b" opacity="0.25" />
+                </g>
+                <path
+                  d="M90 10 L92 20 L102 22 L92 24 L90 34 L88 24 L78 22 L88 20 Z"
+                  fill="#f8fafc"
+                  opacity="0.9"
+                />
+              </svg>
+
+              <svg class="am-rose-svg" viewBox="0 0 160 140" fill="none">
+                <path d="M80 112 C56 104, 24 88, 12 66 C36 68, 60 80, 80 104 Z" fill="#27272a" stroke="#e4e4e7" stroke-width="1.4" />
+                <path d="M80 112 C104 104, 136 88, 148 66 C124 68, 100 80, 80 104 Z" fill="#27272a" stroke="#e4e4e7" stroke-width="1.4" />
+                <path d="M80 108 C50 92, 30 66, 28 38 C52 52, 68 74, 80 102 Z" fill="#3f3f46" stroke="#e4e4e7" stroke-width="1.4" />
+                <path d="M80 108 C110 92, 130 66, 132 38 C108 52, 92 74, 80 102 Z" fill="#3f3f46" stroke="#e4e4e7" stroke-width="1.4" />
+                <path d="M80 106 C56 84, 48 56, 54 28 C70 46, 76 72, 80 102 Z" fill="#52525b" stroke="#f4f4f5" stroke-width="1.3" />
+                <path d="M80 106 C104 84, 112 56, 106 28 C90 46, 84 72, 80 102 Z" fill="#52525b" stroke="#f4f4f5" stroke-width="1.3" />
+                <path d="M80 106 C66 80, 66 48, 80 20 C94 48, 94 80, 80 106 Z" fill="#09090b" stroke="#f8fafc" stroke-width="1.5" />
+              </svg>
+
+              <svg class="am-crow-svg" viewBox="0 0 140 90" fill="none">
+                <path
+                  d="M36 52 C50 38, 76 36, 94 42 C102 35, 112 34, 120 39 L134 43 L118 48 C112 56, 98 62, 78 64 C60 65, 44 60, 36 52 Z"
+                  fill="#09090b"
+                  stroke="#e2e8f0"
+                  stroke-width="1.5"
+                />
+                <path
+                  d="M70 46 C58 14, 30 6, 12 20 C32 24, 50 36, 62 50 Z"
+                  fill="#18181b"
+                  stroke="#cbd5e1"
+                  stroke-width="1.4"
+                />
+                <circle cx="111" cy="41" r="1.8" fill="#f8fafc" />
+              </svg>
+
+              <span class="am-star am-star-1">✦</span>
+              <span class="am-star am-star-2">✦</span>
+              <span class="am-star am-star-3">✦</span>
+            </div>
+          </template>
+
+          <!-- Ornamen Balapan Khusus Ahmad (#02) -->
+          <template v-if="currentPick.absen === 2">
+            <div class="ahmad-racing-ornaments" aria-hidden="true">
+              <span class="ar-checkered-top"></span>
+              <span class="ar-checkered-bottom"></span>
+              <span class="ar-stripe ar-stripe-left"></span>
+              <span class="ar-stripe ar-stripe-right"></span>
+              <span class="ar-race-badge">🏁 V:138 · RACE SPEC</span>
+            </div>
+          </template>
           <!-- Efek Glitch Pinggir Kartu Khusus Fadhil (#14) -->
           <template v-if="currentPick.absen === 14">
             <div class="fadhil-edge-glitches" aria-hidden="true">
@@ -886,7 +1068,7 @@ onUnmounted(() => {
                 </span>
               </div>
               <span class="winner-absen-tag">
-                ABSEN {{ String(currentPick.absen).padStart(2, '0') }} · {{ currentPick.nickname }}
+                ABSEN {{ String(currentPick.displayAbsen).padStart(2, '0') }} · {{ currentPick.nickname }}
               </span>
               <h2 class="winner-fullname">{{ currentPick.name }}</h2>
               <p class="winner-role-line">{{ currentPick.role }}</p>
@@ -948,7 +1130,7 @@ onUnmounted(() => {
                 </span>
               </div>
               <span class="winner-absen-tag">
-                ABSEN {{ String(currentPick.absen).padStart(2, '0') }} · {{ currentPick.nickname }}
+                ABSEN {{ String(currentPick.displayAbsen).padStart(2, '0') }} · {{ currentPick.nickname }}
               </span>
               <h2 class="winner-fullname">{{ currentPick.name }}</h2>
               <p class="winner-role-line">{{ currentPick.role }}</p>
@@ -1323,6 +1505,48 @@ onUnmounted(() => {
 
 .repeat-toggle input {
   accent-color: #38bdf8;
+}
+
+.special-preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: rgba(8, 11, 16, 0.85);
+  border: 1px dashed rgba(56, 189, 248, 0.3);
+}
+
+.preview-label {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.preview-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.btn-preview-chip {
+  padding: 0.36rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.1);
+  color: #bae6fd;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-preview-chip:hover {
+  background: #0284c7;
+  color: #ffffff;
 }
 
 .history-bar {
@@ -1814,13 +2038,11 @@ onUnmounted(() => {
 @keyframes modal-pop-cosmic {
   from {
     opacity: 0;
-    transform: scale(0.8) rotate(-1.5deg);
-    filter: blur(6px);
+    transform: translate3d(0, 0, 0) scale(0.84) rotate(-1.5deg);
   }
   to {
     opacity: 1;
-    transform: scale(1) rotate(0);
-    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1) rotate(0);
   }
 }
 
@@ -1857,9 +2079,9 @@ onUnmounted(() => {
 .w-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(40px);
-  opacity: 0.45;
-  background: var(--w-accent);
+  opacity: 0.34;
+  background: radial-gradient(circle, var(--w-accent) 0%, transparent 70%);
+  pointer-events: none;
 }
 
 .w-orb-1 {
@@ -2125,17 +2347,15 @@ onUnmounted(() => {
 @keyframes modal-pop-special {
   0% {
     opacity: 0;
-    transform: scale(0.76) translateY(24px);
-    filter: blur(8px);
+    transform: translate3d(0, 24px, 0) scale(0.82);
   }
   65% {
     opacity: 1;
-    transform: scale(1.03) translateY(-4px);
-    filter: blur(0);
+    transform: translate3d(0, -4px, 0) scale(1.03);
   }
   100% {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -2357,6 +2577,83 @@ onUnmounted(() => {
   .waifu-slot-4 {
     margin-left: -38px;
   }
+}
+
+/* Ornamen Balapan Khusus Ahmad (#02) */
+.winner-modal-card.has-ahmad-racing {
+  border-color: rgba(225, 29, 46, 0.6);
+  box-shadow:
+    0 0 0 1px rgba(225, 29, 46, 0.25),
+    0 28px 80px rgba(0, 0, 0, 0.72);
+}
+
+.ahmad-racing-ornaments {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.ar-checkered-top,
+.ar-checkered-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 8px;
+  opacity: 0.72;
+  background-image:
+    linear-gradient(45deg, #ffffff 25%, transparent 25%),
+    linear-gradient(-45deg, #ffffff 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #ffffff 75%),
+    linear-gradient(-45deg, transparent 75%, #ffffff 75%);
+  background-size: 12px 12px;
+  background-position:
+    0 0,
+    0 6px,
+    6px -6px,
+    -6px 0;
+}
+
+.ar-checkered-top {
+  top: 0;
+}
+
+.ar-checkered-bottom {
+  bottom: 0;
+}
+
+.ar-stripe {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  width: 4px;
+  background: linear-gradient(180deg, transparent, #e11d2e 25%, #e11d2e 75%, transparent);
+  opacity: 0.85;
+}
+
+.ar-stripe-left {
+  left: 0;
+}
+
+.ar-stripe-right {
+  right: 0;
+}
+
+.ar-race-badge {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(225, 29, 46, 0.2);
+  border: 1px solid rgba(225, 29, 46, 0.55);
+  color: #fecdd3;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
 }
 
 /* Efek Glitch Pinggiran Kartu Khusus Fadhil (#14) */
@@ -2772,11 +3069,10 @@ onUnmounted(() => {
 .mystery-box-aura {
   position: absolute;
   top: 0;
-  width: 170px;
-  height: 170px;
+  width: 190px;
+  height: 190px;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--w-ghost), transparent 70%);
-  filter: blur(18px);
+  background: radial-gradient(circle, var(--w-ghost), transparent 68%);
   animation: mystery-box-pulse 0.65s ease-in-out infinite alternate;
 }
 
@@ -2954,6 +3250,93 @@ onUnmounted(() => {
 
   .winner-modal-actions {
     justify-content: center;
+  }
+}
+
+/* Desain Kartu Khusus Anandita (#05): Bulan, Mawar Hitam-Abu & Gagak */
+.has-anandita-moon {
+  background: radial-gradient(circle at 82% 18%, rgba(148, 163, 184, 0.22), transparent 46%),
+    linear-gradient(155deg, #070a11 0%, #101624 52%, #05070c 100%) !important;
+  border: 1.5px solid rgba(226, 232, 240, 0.42) !important;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.8),
+    0 0 38px rgba(203, 213, 225, 0.16) !important;
+}
+
+.anandita-moon-ornaments {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.am-moon-svg {
+  position: absolute;
+  top: -18px;
+  right: -12px;
+  width: 165px;
+  height: 165px;
+  opacity: 0.72;
+  filter: drop-shadow(0 0 18px rgba(226, 232, 240, 0.35));
+}
+
+.am-rose-svg {
+  position: absolute;
+  bottom: -16px;
+  left: -14px;
+  width: 118px;
+  height: 118px;
+  opacity: 0.78;
+  filter: drop-shadow(0 0 14px rgba(248, 250, 252, 0.22));
+}
+
+.am-crow-svg {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  width: 96px;
+  height: 62px;
+  opacity: 0.75;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
+}
+
+.am-star {
+  position: absolute;
+  color: #f8fafc;
+  opacity: 0.65;
+  font-size: 0.85rem;
+  animation: amStarPulse 2.4s ease-in-out infinite alternate;
+}
+
+.am-star-1 {
+  top: 22%;
+  right: 26%;
+}
+
+.am-star-2 {
+  bottom: 24%;
+  right: 12%;
+  font-size: 0.68rem;
+  animation-delay: 0.7s;
+}
+
+.am-star-3 {
+  top: 42%;
+  left: 8%;
+  font-size: 0.62rem;
+  animation-delay: 1.3s;
+}
+
+@keyframes amStarPulse {
+  from {
+    opacity: 0.28;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 0.85;
+    transform: scale(1.15);
   }
 }
 </style>

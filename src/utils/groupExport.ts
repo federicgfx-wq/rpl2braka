@@ -136,7 +136,7 @@ const renderGroupsToCanvas = ({ title, groups }: GroupExportOptions): HTMLCanvas
         const lineY = y + 70 + mIdx * 28
         ctx.fillStyle = '#64748b'
         ctx.font = '600 12px monospace'
-        ctx.fillText(String(student.absen).padStart(2, '0'), x + 18, lineY)
+        ctx.fillText(String(student.displayAbsen).padStart(2, '0'), x + 18, lineY)
 
         ctx.fillStyle = '#e2e8f0'
         ctx.font = '500 13.5px Inter, system-ui, sans-serif'

@@ -31,6 +31,7 @@ export interface StudentProject {
 export interface Student {
   id: number
   absen: number
+  displayAbsen: number
   name: string
   nickname: string
   role?: string
@@ -201,8 +202,21 @@ const makeLightTheme = (
 // Tema khusus berdasarkan website portofolio masing-masing siswa
 const studentThemes: Record<number, MemberTheme> = {
   1: makeLightTheme('#faf6ee', '#1e1b18', '#d14d3b', '#ffffff', '#f3ece0', 'editorial', ['Creative Room', 'Web Dev'], 'Room #01 • Terracotta'), // Afa
+  2: makeDarkTheme('#0b0d12', '#e11d2e', '#141821', 'grid', ['Line Follower', 'Robotics'], 'zaki // V:138'), // Ahmad Subhan Zaki
   3: makeDarkTheme('#0a0a0f', '#14b8a6', '#13131f', 'grid', ['Web Dev', 'Teal Grid'], 'alina.dev // teal'), // Alina
-  5: makeLightTheme('#faf5ff', '#1e1b4b', '#7c3aed', '#ffffff', '#f5f3ff', 'neobrutal', ['Creative Dev', 'UI Design'], 'anandita-galuh.my.id'), // Galuh
+  5: {
+    bg: '#080b12',
+    surface: '#111622',
+    text: '#f8fafc',
+    muted: '#cbd5e1',
+    accent: '#cbd5e1',
+    accentText: '#090d16',
+    border: 'rgba(226, 232, 240, 0.42)',
+    ghost: 'rgba(203, 213, 225, 0.16)',
+    decor: 'cosmic',
+    tags: ['Moonlight', 'Black Lotus'],
+    signature: 'anandita-galuh.my.id',
+  }, // Galuh
   8: makeDarkTheme('#0a0a0f', '#38bdf8', '#13131f', 'grid', ['Web Dev', 'Sky Grid'], 'arlan-nesh // 08'), // Arlan
   11: makeDarkTheme('#0a0a0f', '#3b82f6', '#13131f', 'grid', ['Web Dev', 'Desktop Mode'], 'choerul.dev // 11'), // Huda
   12: makeDarkTheme('#050b17', '#4f9dff', '#09111f', 'grid', ['Midnight UI', 'Web Dev'], 'desi.porto // 12'), // Desi
@@ -279,6 +293,7 @@ export const students: Student[] = Object.entries(studentModules)
     return {
       id: absen,
       absen,
+      displayAbsen: absen,
       name,
       nickname,
       role: studentRoles[absen] ?? 'Anggota XI RPL 2',
@@ -289,6 +304,10 @@ export const students: Student[] = Object.entries(studentModules)
     }
   })
   .sort((a, b) => a.absen - b.absen)
+  .map((student, index) => ({
+    ...student,
+    displayAbsen: index + 1,
+  }))
 
 // Ambil foto galeri dari src/assets/Gallery
 const galleryModules = import.meta.glob<string>('@/assets/Gallery/*.{jpg,jpeg,png}', {

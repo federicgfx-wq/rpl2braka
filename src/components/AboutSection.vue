@@ -16,6 +16,7 @@ const storyWords = `${classInfo.name} bukan sekadar kelas tapi ruang untuk belaj
   }))
 const storyAccessibleText = storyWords.map((word) => word.text).join(' ')
 const animatedWordCount = Math.max(1, storyWords.filter((word) => !word.initial).length)
+const highlightDarkColors = ['#06121a', '#06160b', '#191400', '#1b0508', '#14081d']
 
 onMounted(() => {
   initGsap(() => {
@@ -34,6 +35,41 @@ onMounted(() => {
       const introDuration = Math.min(0.38, storyStart)
       const orbitStep = introDuration / 4
       const wordStagger = (1 - storyStart) / animatedWordCount
+
+      // Entrance animation for intro panel: snappy & only plays when #about enters viewport
+      const introEntrance = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 85%',
+          once: true,
+        },
+      })
+
+      introEntrance
+        .fromTo(
+          '.about-intro-meta',
+          { opacity: 0, y: -10 },
+          { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' },
+        )
+        .fromTo(
+          ['.about-intro-kicker', '.about-intro-title', '.about-intro-school'],
+          { opacity: 0, y: 20 },
+          { opacity: 1, y: 0, duration: 0.36, stagger: 0.05, ease: 'power3.out' },
+          '-=0.2',
+        )
+        .fromTo(
+          '.about-intro-chip',
+          { opacity: 0, y: 12, scale: 0.9 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.28, stagger: 0.04, ease: 'back.out(1.6)' },
+          '-=0.22',
+        )
+        .fromTo(
+          '.about-scroll-cue',
+          { opacity: 0, y: 8 },
+          { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out' },
+          '-=0.18',
+        )
+
       const timeline = gsap.timeline({
         scrollTrigger: {
           trigger: section,
@@ -55,8 +91,8 @@ onMounted(() => {
         )
         .fromTo(
           '.about-orbit-dot',
-          { opacity: 0.75, scale: 0.7 },
-          { opacity: 1, scale: 1, duration: 0.12, ease: 'back.out(2)' },
+          { opacity: 0, scale: 0.4 },
+          { opacity: 1, scale: 1, duration: 0.08, ease: 'back.out(2)' },
           0,
         )
         .to(
@@ -78,18 +114,6 @@ onMounted(() => {
           '.about-orbit-dot',
           { cx: 270, cy: 158, duration: orbitStep, ease: 'none' },
           orbitStep * 3,
-        )
-        .fromTo(
-          '.about-intro-chip',
-          { opacity: 0.85, scale: 0.96 },
-          {
-            opacity: 1,
-            scale: 1,
-            duration: 0.12,
-            stagger: 0.03,
-            ease: 'power1.out',
-          },
-          0,
         )
         .fromTo(
           '.about-story-overlay',
@@ -152,44 +176,94 @@ onMounted(() => {
           },
           storyStart,
         )
+
+      // Animate highlighted words right as each word lands in center view
+      const words = story.querySelectorAll<HTMLElement>('.about-word')
+      words.forEach((el, index) => {
+        const wordMeta = storyWords[index]
+        if (!wordMeta || wordMeta.highlight === null) return
+        const targetColor = highlightDarkColors[wordMeta.highlight] ?? '#06121a'
+        const animIndex = wordMeta.initial ? 0 : Math.max(0, index - 5)
+        const at = wordMeta.initial
+          ? storyStart
+          : Math.min(0.97, storyStart + animIndex * wordStagger + wordStagger * 0.25)
+        timeline.fromTo(
+          el,
+          { backgroundSize: '0% 100%', color: '#f8f8f8' },
+          {
+            backgroundSize: '100% 100%',
+            color: targetColor,
+            duration: Math.min(wordStagger * 0.75, Math.max(0.01, 1 - at)),
+            ease: 'power2.out',
+          },
+          at,
+        )
+      })
     })
 
     media.add('(max-width: 900px)', () => {
       const introTimeline = gsap.timeline({
         scrollTrigger: {
           trigger: '.about-intro-panel',
-          start: 'top 70%',
+          start: 'top 88%',
           once: true,
         },
       })
 
       introTimeline
         .fromTo(
+          '.about-intro-meta',
+          { opacity: 0, y: -10 },
+          { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' },
+        )
+        .fromTo(
+          ['.about-intro-kicker', '.about-intro-title', '.about-intro-school'],
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.34, stagger: 0.05, ease: 'power3.out' },
+          '-=0.18',
+        )
+        .fromTo(
           '.about-orbit-path',
           { strokeDashoffset: 18 },
-          { strokeDashoffset: 0, duration: 1.1, ease: 'power2.out' },
+          { strokeDashoffset: 0, duration: 0.7, ease: 'power2.out' },
+          '-=0.22',
         )
         .fromTo(
           '.about-orbit-dot',
-          { opacity: 0.75, scale: 0.7 },
-          { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' },
-          '-=0.65',
+          { opacity: 0, scale: 0.5 },
+          { opacity: 1, scale: 1, duration: 0.22, ease: 'back.out(2)' },
+          '-=0.45',
         )
         .fromTo(
           '.about-intro-chip',
-          { opacity: 0.85, scale: 0.96 },
+          { opacity: 0, y: 12, scale: 0.9 },
           {
             opacity: 1,
+            y: 0,
             scale: 1,
-            duration: 0.3,
-            stagger: 0.06,
-            ease: 'power1.out',
+            duration: 0.26,
+            stagger: 0.04,
+            ease: 'back.out(1.6)',
           },
-          '-=0.55',
+          '-=0.4',
+        )
+        .fromTo(
+          '.about-scroll-cue',
+          { opacity: 0, y: 8 },
+          { opacity: 1, y: 0, duration: 0.24, ease: 'power2.out' },
+          '-=0.15',
         )
 
-      gsap.fromTo(
-        '.about-word:not(.about-word-initial)',
+      const storyTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: '.about-story-panel',
+          start: 'top 80%',
+          once: true,
+        },
+      })
+
+      storyTl.fromTo(
+        '.about-word',
         {
           opacity: 0,
           x: (index) => (index % 2 === 0 ? -24 : 24),
@@ -202,15 +276,28 @@ onMounted(() => {
           y: 0,
           scale: 1,
           duration: 0.35,
-          stagger: 0.012,
+          stagger: 0.014,
           ease: 'bounce.out',
-          scrollTrigger: {
-            trigger: '.about-story-panel',
-            start: 'top 85%',
-            once: true,
-          },
         },
       )
+
+      const storyEl = aboutRef.value?.querySelector<HTMLElement>('.about-story-panel')
+      storyEl?.querySelectorAll<HTMLElement>('.about-word').forEach((el, index) => {
+        const wordMeta = storyWords[index]
+        if (!wordMeta || wordMeta.highlight === null) return
+        const targetColor = highlightDarkColors[wordMeta.highlight] ?? '#06121a'
+        storyTl.fromTo(
+          el,
+          { backgroundSize: '0% 100%', color: '#f8f8f8' },
+          {
+            backgroundSize: '100% 100%',
+            color: targetColor,
+            duration: 0.35,
+            ease: 'power2.out',
+          },
+          0.18 + index * 0.014,
+        )
+      })
     })
   })
 })
@@ -608,34 +695,37 @@ onMounted(() => {
   margin-left: 0;
 }
 
-.about-word-highlight-0 {
+.about-word-highlight-0,
+.about-word-highlight-1,
+.about-word-highlight-2,
+.about-word-highlight-3,
+.about-word-highlight-4 {
   padding: 0.025em 0.12em 0.07em;
-  color: #06121a;
-  background: #43c7ff;
+  border-radius: 0.08em;
+  color: #f8f8f8;
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 0% 100%;
+}
+
+.about-word-highlight-0 {
+  background-image: linear-gradient(#43c7ff, #43c7ff);
 }
 
 .about-word-highlight-1 {
-  padding: 0.025em 0.12em 0.07em;
-  color: #06160b;
-  background: #53ed91;
+  background-image: linear-gradient(#53ed91, #53ed91);
 }
 
 .about-word-highlight-2 {
-  padding: 0.025em 0.12em 0.07em;
-  color: #191400;
-  background: #ffdc52;
+  background-image: linear-gradient(#ffdc52, #ffdc52);
 }
 
 .about-word-highlight-3 {
-  padding: 0.025em 0.12em 0.07em;
-  color: #1b0508;
-  background: #ff6678;
+  background-image: linear-gradient(#ff6678, #ff6678);
 }
 
 .about-word-highlight-4 {
-  padding: 0.025em 0.12em 0.07em;
-  color: #14081d;
-  background: #c99aff;
+  background-image: linear-gradient(#c99aff, #c99aff);
 }
 
 @media (min-width: 901px) {

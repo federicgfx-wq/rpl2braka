@@ -2,6 +2,7 @@
 import { defineAsyncComponent, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { isLowEndDevice } from '@/composables/useGsapAnimations'
 import NavbarSection from './components/NavbarSection.vue'
 import HeroSection from './components/HeroSection.vue'
 import AboutSection from './components/AboutSection.vue'
@@ -10,25 +11,28 @@ import siteMotif from '@/assets/gallery-motif.svg'
 const SchoolIntro3D = defineAsyncComponent(() => import('./components/SchoolIntro3D.vue'))
 const HomeroomSection = defineAsyncComponent(() => import('./components/HomeroomTimelineSection.vue'))
 const MembersSection = defineAsyncComponent(() => import('./components/MembersSection.vue'))
+const HudaSquadSection = defineAsyncComponent(() => import('./components/HudaSquadSection.vue'))
 const GallerySection = defineAsyncComponent(() => import('./components/GallerySection.vue'))
 const RandomizerSection = defineAsyncComponent(() => import('./components/RandomizerSection.vue'))
 const FooterSection = defineAsyncComponent(() => import('./components/FooterSection.vue'))
 
 gsap.registerPlugin(ScrollTrigger)
 
-type PageView = 'home' | 'homeroom' | 'members'
+type PageView = 'home' | 'homeroom' | 'members' | 'huda-squad'
 
 const getPageFromHash = (): PageView => {
   if (typeof window === 'undefined') return 'home'
   const hash = window.location.hash.toLowerCase()
   if (hash === '#wali-kelas') return 'homeroom'
   if (hash === '#members') return 'members'
+  if (hash === '#huda-squad') return 'huda-squad'
   return 'home'
 }
 
 const isMobileView = typeof window !== 'undefined' && window.matchMedia('(max-width: 900px)').matches
+const isLowEnd = isLowEndDevice()
 const activePage = ref<PageView>(getPageFromHash())
-const showIntro = ref(!isMobileView && activePage.value === 'home')
+const showIntro = ref(!isMobileView && !isLowEnd && activePage.value === 'home')
 
 const forceScrollTop = () => {
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior })
@@ -58,9 +62,11 @@ const openPage = async (page: PageView, section?: string) => {
       ? '#wali-kelas'
       : page === 'members'
         ? '#members'
-        : section
-          ? `#${section.replace(/^#/, '')}`
-          : '#hero'
+        : page === 'huda-squad'
+          ? '#huda-squad'
+          : section
+            ? `#${section.replace(/^#/, '')}`
+            : '#hero'
 
   const pageChanged = activePage.value !== page
   activePage.value = page
@@ -129,6 +135,7 @@ onUnmounted(() => {
       @open-home="scrollToHome"
       @open-members="openPage('members')"
       @open-homeroom="openPage('homeroom')"
+      @open-huda-squad="openPage('huda-squad')"
       @open-section="openSection"
     />
     <main v-if="activePage === 'home'">
@@ -148,6 +155,12 @@ onUnmounted(() => {
       <MembersSection
         @back-home="openPage('home')"
         @open-homeroom="openPage('homeroom')"
+      />
+    </main>
+    <main v-else-if="activePage === 'huda-squad'">
+      <HudaSquadSection
+        @back-home="openPage('home')"
+        @open-members="openPage('members')"
       />
     </main>
     <FooterSection v-if="activePage === 'home'" />

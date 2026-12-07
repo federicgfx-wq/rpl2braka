@@ -571,24 +571,24 @@ onUnmounted(() => {
 .habib-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(110px);
-  opacity: 0.42;
+  opacity: 0.48;
+  pointer-events: none;
 }
 
 .habib-orb-1 {
-  width: 380px;
-  height: 380px;
-  top: -80px;
-  left: -60px;
-  background: #6d28d9;
+  width: 560px;
+  height: 560px;
+  top: -160px;
+  left: -140px;
+  background: radial-gradient(circle, rgba(109, 40, 217, 0.72) 0%, rgba(109, 40, 217, 0) 70%);
 }
 
 .habib-orb-2 {
-  width: 420px;
-  height: 420px;
-  bottom: -100px;
-  right: 8%;
-  background: #8b5cf6;
+  width: 620px;
+  height: 620px;
+  bottom: -180px;
+  right: 2%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.65) 0%, rgba(139, 92, 246, 0) 70%);
 }
 
 .habib-constellation {
@@ -772,14 +772,14 @@ onUnmounted(() => {
 
 .decor-glow-orb {
   position: absolute;
-  width: 420px;
-  height: 420px;
-  top: -120px;
-  right: 10%;
+  width: 640px;
+  height: 640px;
+  top: -220px;
+  right: 4%;
   border-radius: 50%;
-  background: var(--m-accent);
-  filter: blur(130px);
-  opacity: 0.22;
+  background: radial-gradient(circle, var(--m-accent) 0%, transparent 68%);
+  opacity: 0.16;
+  pointer-events: none;
 }
 
 .decor-corner {

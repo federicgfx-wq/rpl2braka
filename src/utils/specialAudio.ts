@@ -143,12 +143,48 @@ export function playSpecialBacksound(absen: number): void {
       notes.forEach((n, i) => playTone(ctx, n, 0.15 + i * 0.22, 0.38, 'triangle', 0.14))
       break
     }
+    case 2: {
+      // Ahmad: High-speed Line Follower motor zipping -> overdrive boost -> screen crash impact
+      ;[0.02, 0.56, 1.1, 1.62].forEach((t, idx) => {
+        playTone(ctx, 320 + idx * 65, t, 0.44, 'sawtooth', 0.09, 740 + idx * 90)
+        playNoiseBurst(ctx, t + 0.36, 0.12, 1800, 'bandpass', 0.08)
+      })
+      schedule(2100, () => {
+        playTone(ctx, 420, 0, 0.56, 'sawtooth', 0.14, 1320)
+      })
+      schedule(2680, () => {
+        playExplosionSfx(1.3)
+        playNoiseBurst(ctx, 0, 0.35, 2400, 'highpass', 0.14)
+      })
+      break
+    }
     case 5: {
-      // Anandita: Math calculation synth pulses + harmonic resolve
-      const pulses = [440, 554.37, 659.25, 880, 659.25, 880, 1108.73, 1318.51]
-      pulses.forEach((f, i) => playTone(ctx, f, 0.08 + i * 0.26, 0.18, 'square', 0.06))
-      schedule(2200, () => {
-        ;[440, 554.37, 659.25, 880].forEach((f) => playTone(ctx, f, 0, 0.75, 'triangle', 0.09))
+      // Anandita: Pocket watch ticks -> crow flight shimmer -> black rose bloom chord
+      ;[0.15, 0.55, 0.95, 1.35, 1.75].forEach((t) => {
+        playTone(ctx, 980, t, 0.04, 'triangle', 0.06, 620)
+      })
+      playNoiseBurst(ctx, 0.25, 0.45, 720, 'bandpass', 0.05)
+      schedule(2000, () => {
+        playTone(ctx, 329.63, 0, 0.45, 'sine', 0.09)
+      })
+      schedule(2650, () => {
+        ;[220.0, 261.63, 329.63, 440.0, 659.25].forEach((f, i) =>
+          playTone(ctx, f, i * 0.09, 1.25, 'sine', 0.1),
+        )
+      })
+      break
+    }
+    case 7: {
+      // Arkana: Binocular zoom servo sweeps + fast running footsteps + target lock chime
+      playTone(ctx, 240, 0.1, 0.5, 'sine', 0.08, 420)
+      playTone(ctx, 420, 1.35, 0.55, 'sine', 0.08, 280)
+      playTone(ctx, 280, 2.7, 0.5, 'sine', 0.1, 660)
+      for (let i = 0; i < 14; i++) {
+        playNoiseBurst(ctx, 0.08 + i * 0.22, 0.06, 650, 'lowpass', 0.08)
+      }
+      schedule(2850, () => {
+        playTone(ctx, 880, 0, 0.28, 'triangle', 0.12)
+        playTone(ctx, 1174.66, 0.16, 0.45, 'triangle', 0.12)
       })
       break
     }
@@ -158,6 +194,24 @@ export function playSpecialBacksound(absen: number): void {
       playTone(ctx, 146.83, 0.05, 1.1, 'triangle', 0.08, 138)
       ;[0.35, 1.15, 1.95].forEach((t) => playTone(ctx, 1174.66, t, 0.42, 'sine', 0.14))
       playNoiseBurst(ctx, 0.2, 2.2, 420, 'lowpass', 0.06)
+      break
+    }
+    case 11: {
+      // Choerul: Loud air-raid warning siren -> missile drop whistle -> nuclear explosion
+      playTone(ctx, 420, 0.02, 0.52, 'sawtooth', 0.22, 980)
+      playTone(ctx, 430, 0.02, 0.52, 'square', 0.12, 995)
+      playTone(ctx, 980, 0.54, 0.48, 'sawtooth', 0.22, 420)
+      playTone(ctx, 995, 0.54, 0.48, 'square', 0.12, 430)
+      playTone(ctx, 420, 1.02, 0.52, 'sawtooth', 0.24, 1040)
+      playTone(ctx, 430, 1.02, 0.52, 'square', 0.13, 1055)
+      playTone(ctx, 1040, 1.54, 0.46, 'sawtooth', 0.22, 440)
+      schedule(1850, () => {
+        playTone(ctx, 1450, 0, 0.68, 'sine', 0.16, 260)
+      })
+      schedule(2550, () => {
+        playExplosionSfx(1.55)
+        playTone(ctx, 62, 0.05, 1.4, 'sawtooth', 0.2, 22)
+      })
       break
     }
     case 14: {
@@ -204,6 +258,22 @@ export function playSpecialBacksound(absen: number): void {
       })
       break
     }
+    case 20: {
+      // Indi: Soft garden chime (0-2.3s) -> sudden power-cut click (2.3s) -> Windows shutdown sweep (2.65s)
+      const floralNotes = [523.25, 659.25, 783.99, 1046.5, 987.77]
+      floralNotes.forEach((f, i) => playTone(ctx, f, 0.08 + i * 0.3, 0.45, 'sine', 0.11))
+      schedule(2300, () => {
+        playTone(ctx, 180, 0, 0.08, 'square', 0.08, 42)
+      })
+      schedule(2650, () => {
+        const shutdownChime = [659.25, 523.25, 392.0]
+        shutdownChime.forEach((f, i) => playTone(ctx, f, i * 0.24, 0.42, 'sine', 0.12))
+      })
+      schedule(4450, () => {
+        playTone(ctx, 260, 0, 0.65, 'sine', 0.12, 36)
+      })
+      break
+    }
     case 24: {
       // Lukluul: Rose petals romantic waltz harp + bloom chord
       const waltz = [349.23, 440, 523.25, 659.25, 587.33, 698.46, 880, 1046.5]
@@ -243,6 +313,21 @@ export function playSpecialBacksound(absen: number): void {
       audio.volume = 0.85
       activeAudioEl = audio
       void audio.play().catch(() => {})
+      break
+    }
+    case 36: {
+      // Wibian: Storm wind rumble -> stepped electric leader zaps -> massive thunderbolt strike
+      playNoiseBurst(ctx, 0.05, 1.0, 320, 'lowpass', 0.09)
+      playTone(ctx, 58, 0.05, 1.1, 'sine', 0.08, 46)
+      ;[0.95, 1.22, 1.48, 1.74, 2.0, 2.18].forEach((t, idx) => {
+        playTone(ctx, 260 + idx * 110, t, 0.11, 'sawtooth', 0.08 + idx * 0.012, 760 + idx * 140)
+        playNoiseBurst(ctx, t, 0.09, 2600 + idx * 350, 'bandpass', 0.08 + idx * 0.01)
+      })
+      schedule(2350, () => {
+        playExplosionSfx(1.35)
+        playTone(ctx, 72, 0.02, 1.35, 'sawtooth', 0.18, 24)
+        playNoiseBurst(ctx, 0.02, 0.55, 3400, 'highpass', 0.16)
+      })
       break
     }
   }
